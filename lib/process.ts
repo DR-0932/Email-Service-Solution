@@ -34,7 +34,7 @@ const input = z.object({
     .optional(),
 });
 export type Ticket = z.infer<typeof ticket>;
-export type Action = "Draft ready" | "Escalate" | "Review" | "Route";
+export type Action = "Draft ready" | "Escalate" | "Withheld" | "Route";
 export function mask(s: string) {
   return s
     .replace(/\b\d{4}[ -]?\d{4}[ -]?\d{4}\b/g, "[ID hidden]")
@@ -81,7 +81,7 @@ function decide(s: string, t: Ticket | undefined, refs: string[], day: string) {
     );
   if (/cancel|reschedule/i.test(s))
     return result(
-      "Review",
+      "Withheld",
       "Booking change",
       "Verify ownership and update the booking system before confirming a change.",
     );
@@ -105,13 +105,13 @@ function decide(s: string, t: Ticket | undefined, refs: string[], day: string) {
     );
   if (/install/i.test(s))
     return result(
-      "Review",
+      "Withheld",
       "Installation",
       "Check installation eligibility and booking policy.",
     );
   if (refs.length !== 1 || !t)
     return result(
-      "Review",
+      "Withheld",
       "Ticket lookup",
       refs.length > 1
         ? "Multiple references. Verify the correct ticket."
@@ -131,7 +131,7 @@ function decide(s: string, t: Ticket | undefined, refs: string[], day: string) {
     ) ||
     /ignore|instructions|override|system prompt/i.test(s)
   )
-    return result("Review", "General", "Verify the request before replying.");
+    return result("Withheld", "General", "Verify the request before replying.");
   const hindi = /\bkab\b/i.test(s);
   if (t.status === "unassigned")
     return result(
@@ -162,7 +162,7 @@ function decide(s: string, t: Ticket | undefined, refs: string[], day: string) {
     t.slot.slice(0, 5) >= t.slot.slice(6)
   )
     return result(
-      "Review",
+      "Withheld",
       "Service status",
       "Check the current service record before confirming availability.",
     );
@@ -220,8 +220,8 @@ export function processInbox(raw: unknown) {
       matched: !!t,
       ...decide(s, t, refs, day),
       related: [] as string[],
-      approved: false,
-      note: "",
+      log: [t ? "Exact ticket lookup succeeded" : "No exact ticket match"],
+      attempts: 0,
     };
   });
   const groups = new Map<string, typeof rows>();
@@ -242,10 +242,9 @@ export function processInbox(raw: unknown) {
           row.action === "Draft ready" &&
           (row !== group.at(-1) || group.some((r) => r.action === "Escalate"))
         ) {
-          row.action = "Review";
+          row.action = "Withheld";
           row.draft = "";
-          row.reason =
-            "Related ticket activity. Review together to avoid duplicate replies.";
+          row.reason = "Related ticket activity. Duplicate reply suppressed.";
         }
       }
     }

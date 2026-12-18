@@ -2,14 +2,14 @@
 
 Hi team,
 
-I recommend starting Monday with agents reviewing replies before they go out. Relay sorted all 24 emails against your 13 service records. It prepared eight replies, flagged seven messages for escalation, left five for manual review and suggested where to route the other four.
+I recommend starting Monday with automatic drafting and export. Your team sets the reply rules and tests them on example emails. Once the tests pass, the assistant can process a batch without anyone approving each reply. It checks proposed replies against the service record and your rules, retries failed checks and withholds replies that still fail.
 
-Please start with the microwave that smelled of burning plastic. It needs your safety team. The three messages about SR-40112 also deserve one dispatch check. The 7 AM export shows a booked window, but it can’t tell us where the technician is.
+I ran the 24 sample emails through the initial rules. Eight qualified for a draft, seven needed escalation, five were withheld and four belonged in other queues. Those figures come from the ticket and safety checks. We still need to test the AI wording with your team’s chosen provider.
 
-I’d hold off on automatic replies. The export includes closed jobs, has no refund history and gives us no way to verify that a sender owns a ticket. One email also contains an Aadhaar number. There’s no need to send the full inbox to a model. This pilot uses rules and reply templates in your browser.
+The burning microwave needs immediate attention from your safety team. The three messages about SR-40112 need one dispatch check. The 7 AM snapshot shows a booking window but cannot tell us where a technician is.
 
-Your team can compare each draft with the ticket, edit it and mark it approved. Export the results before closing the page. Nothing is sent or changed in your service system.
+I’d hold off on automatic sending. The export includes closed jobs, lacks payment history and cannot verify ticket ownership. One email even contains an Aadhaar number. We should keep sensitive cases out of model processing and share only the context needed for a reply.
 
-For the first week, I’d track time saved, corrections and missed urgent issues. I’d also connect a live service lookup and verify sender identity. If those checks hold up, routine booking confirmations are the first replies I’d consider automating.
+For the pilot, please add examples of unacceptable replies to the test cases. I’d measure factual errors, missed urgent messages and time saved, then connect live service records and sender verification before considering delivery of routine status replies.
 
 Dhruv

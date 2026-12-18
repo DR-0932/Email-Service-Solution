@@ -1,42 +1,39 @@
 # Relay · Support inbox
 
-Review a day of support email against a field-service export. The [client note](CLIENT_NOTE.md) explains the rollout. [All 24 results](output/results.json) are included.
 
-## Run locally
+Generate exportable replies against a service ticket snapshot. [Client note](CLIENT_NOTE.md) · [24 offline results](output/results.json) · [Fictional input](client-inbox.json)
 
-Use Node 22.14+ and npm. From this directory run:
+## Start
 
-```sh
-npm ci && npm run dev
-```
+From this directory with Node 22.14+ and npm, run `npm ci && npm run dev`. Open http://localhost:3000. No account or mail provider is needed. Nothing is sent to customers.
 
-Open http://localhost:3000. The supplied fictional sample loads automatically. No sign-in, model, API keys, database or mail provider required.
+Without a key, you can import files, inspect template drafts, run literal template checks and export results. The historical sample produces 8 template drafts, 7 escalations, 5 withheld messages and 4 routes. These results have not undergone AI evaluation.
 
-- Open **Draft ready**, edit a reply and approve it. Editing clears approval. Approval never sends mail.
-- Search for SR-40112 to inspect three related emails. Open **Escalate** to review safety and conduct issues. Add internal notes to non-draft decisions.
-- **Export results** downloads the entire batch including notes, current drafts, approvals and tickets, regardless of filters. **Service tickets → Export tickets** downloads just the ticket export.
-- **Import JSON** replaces the session. Reloading clears edits. Export before leaving. Import runs the rules again and does not restore reviews.
+## Enable the agent
 
-## Batch mode
+Copy [.env.example](.env.example) to .env.local, choose AI_PROVIDER=openai or AI_PROVIDER=deepseek, set only the corresponding key, and restart. Both providers use the official OpenAI JavaScript SDK. Choose a model supporting Chat Completions JSON output. Never prefix a key with NEXT_PUBLIC_.
 
-```sh
-npm run --silent process -- client-inbox.json > output/results.json
-npm test
-npm run build
-```
+1. Open **Agent rules**. Set the do’s and don’ts. Add representative messages, expected reply or no reply, and optional required or forbidden phrases. The starter tests use the sample tickets. Adjust them for your data.
+2. **Run tests** uses the same agent on isolated cases using the first message’s timestamp. Editing rules or cases invalidates the pass. A provider error stops the run. Offline checks cannot activate AI.
+3. **Run agent** processes the whole inbox after tests pass. The dashboard replaces the previous batch only after completion. Individual messages have execution logs. No per-email approval is needed.
+4. **Export results** saves the last completed batch, including all outcomes, logs and the applied policy and cases for AI runs. **Service tickets → Export tickets** saves just the ticket export. Rules and results live in tab memory. Reload resets them. Importing a file starts a fresh session.
 
-[Sample input](client-inbox.json) has inbox and open_tickets_export.tickets. A top-level tickets array also works. Supply exactly one format. Each message needs a unique id, ISO received timestamp with offset, subject and body. Tickets require a unique SR-##### reference, product and status. Use YYYY-MM-DD and HH:mm-HH:mm for visit_date and slot, or null. Browser imports are limited to 5 MB.
+## Data and safeguards
 
-## How it works
+Use one JSON object containing inbox and open_tickets_export.tickets or top-level tickets. Messages require unique id, ISO received timestamp with offset, subject and body. Each ticket needs a unique SR-##### reference, product and status. Use YYYY-MM-DD and HH:mm-HH:mm for visit_date and slot, or null. Browser import limit is 5 MB. Keep AI batches small because requests include the processed batch.
 
-The [shared TypeScript pipeline](lib/process.ts) validates with Zod, masks common Indian phone and Aadhaar formats in incoming text, and checks high-risk phrases before creating any status draft. Exact matches accept variations such as “sr 40133”. A shared ticket links messages without proving sender identity. Only the latest related message can receive a draft. An escalation in the group blocks all drafts for that ticket.
+[Fixed rules](lib/process.ts) take priority over editable instructions. They mask common phone and Aadhaar formats, link identical references and suppress duplicate drafts. Only exact status matches qualify. Visit dates use receipt day in IST for historical replay. Matching a ticket does not verify identity.
 
-This is a historical replay. Visit windows use IST and are compared to receipt day. Never treat a snapshot as a live ETA. Eight drafts, seven escalations, five reviews and four routes cover the 24 messages. The [tests](tests/process.test.ts) check each decision and ticket preservation, including cases where guessing would be harmful.
+[The server](app/api/agent/route.ts) recomputes eligibility and selects the ticket and related emails in code. The [agent](lib/agent.ts) writes around a fixed factual sentence. Code rejects changes to that sentence and selected unsupported claims. A second call to the same model checks policy compliance. Violations feed back for up to three attempts. Exhaustion withholds the reply. This is a bounded generation and evaluation loop with deterministic retrieval. The model cannot invoke external actions.
 
-Templates keep dates grounded and model cost at zero. Keyword rules can miss unfamiliar wording or mixed intents. Masking is partial and does not sanitize edits, notes or ticket fields. Use fictional data for the public demo. Uploaded data stays in browser memory.
+Only relevant context and rules go to the provider. Redaction is partial. Use fictional data including in tests. Keyword detection can miss risk and the evaluator can make mistakes.
 
-## Deployment and next change
+## Verification and deployment
 
-Import this repository into Vercel with the Next.js preset and default build settings. No environment variables are needed. Only the fictional sample belongs in source control.
+- `npm test` runs nine checks including mocked SDK requests to both providers.
+- `npm run --silent process -- client-inbox.json > output/results.json` reproduces the offline baseline.
+- `npm run build` checks the production Next.js build.
 
-At 1,800 messages a week, start with a read-only ticket lookup and verified sender mapping. Replace batch grouping with real thread IDs and a durable review queue, then measure missed urgent cases and agent edits on unseen mail before considering automatic delivery.
+Use the Next.js preset on Vercel. Keep a public demo keyless until usage controls are in place. Anyone who can reach a keyed endpoint can consume its quota. Set provider spending limits and add rate limiting before exposing it publicly.
+
+For 1,800 emails/week I would move processing into a durable queue with deduplication and live ticket lookup. Each eligible email uses up to six model calls plus separate test runs. Measure eligibility and token consumption on a representative week before budgeting.

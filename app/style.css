@@ -463,3 +463,111 @@ dialog::backdrop {
     font-size: 20px;
   }
 }
+.settings {
+  background: white;
+  border: 1px solid var(--edge);
+  padding: 22px;
+  border-radius: 14px;
+  max-width: 1050px;
+  margin: 0 auto 40px;
+}
+.settings fieldset {
+  border: none;
+  padding: 0;
+  min-width: 0;
+}
+.settings p,
+.mode {
+  color: #606980;
+  line-height: 1.5;
+}
+.settings section {
+  background: #f8f9fc;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  padding: 15px;
+  margin: 12px 0;
+}
+.settings section textarea {
+  min-height: 65px;
+  margin: 10px 0;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.checks,
+.run,
+.mode {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.checks input,
+select {
+  border-radius: 7px;
+  padding: 10px;
+  background: white;
+  border: 1px solid var(--edge);
+  min-width: 0;
+}
+.run {
+  position: sticky;
+  bottom: 0;
+  background: white;
+  padding: 15px 0;
+  margin-top: 15px;
+  border-top: 1px solid var(--edge);
+  flex-wrap: wrap;
+}
+.run span {
+  margin-right: auto;
+  color: #424967;
+}
+.mode {
+  margin: -8px 0 14px;
+  font-size: 13px;
+}
+.mode button {
+  color: var(--purple);
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.desk {
+  height: calc(100dvh - 270px);
+}
+@media (max-width: 1050px) {
+  header {
+    gap: 10px;
+    flex-wrap: wrap;
+    height: auto;
+    padding-block: 10px;
+  }
+  nav {
+    height: 44px;
+    overflow: auto;
+  }
+  .pair {
+    grid-template-columns: 1fr;
+  }
+  .checks,
+  .mode {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 799px) {
+  .desk {
+    height: auto;
+  }
+  nav {
+    width: 100%;
+  }
+  nav button {
+    font-size: 12px;
+    gap: 4px;
+    padding: 6px;
+  }
+}

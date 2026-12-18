@@ -13,7 +13,7 @@ test("all 24 decisions and 13 source records", () => {
   const expected = {
     "Draft ready": [4, 5, 9, 10, 17, 19, 22, 24],
     Escalate: [1, 3, 7, 8, 11, 15, 20],
-    Review: [12, 13, 14, 21, 23],
+    Withheld: [12, 13, 14, 21, 23],
     Route: [2, 6, 16, 18],
   };
   for (const [action, ids] of Object.entries(expected))

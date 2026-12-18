@@ -112,8 +112,10 @@
         "m07",
         "m15"
       ],
-      "approved": false,
-      "note": ""
+      "log": [
+        "Exact ticket lookup succeeded"
+      ],
+      "attempts": 0
     },
     {
       "id": "m02",
@@ -127,8 +129,10 @@
       "reason": "The service export has no refund ledger. Ask payments to verify the order.",
       "draft": "",
       "related": [],
-      "approved": false,
-      "note": ""
+      "log": [
+        "No exact ticket match"
+      ],
+      "attempts": 0
     },
     {
       "id": "m03",
@@ -142,8 +146,10 @@
       "reason": "Repeated failure or dispute. A supervisor should review the repair history.",
       "draft": "",
       "related": [],
-      "approved": false,
-      "note": ""
+      "log": [
+        "Exact ticket lookup succeeded"
+      ],
+      "attempts": 0
     },
     {
       "id": "m04",
@@ -157,8 +163,10 @@
       "reason": "No technician assigned. No ETA available.",
       "draft": "SR-40130 ke liye abhi technician assign nahi hua hai. Visit ka samay abhi confirm nahi hai.",
       "related": [],
-      "approved": false,
-      "note": ""
+      "log": [
+        "Exact ticket lookup succeeded"
+      ],
+      "attempts": 0
     },
     {
       "id": "m05",
@@ -172,8 +180,10 @@
       "reason": "Exact ticket match with a future visit window in the export.",
       "draft": "Our records show your Split AC service (SR-40087) is scheduled for 12 Dec 2026, 14:00–17:00 IST.",
       "related": [],
-      "approved": false,
-      "note": ""
+      "log": [
+        "Exact ticket lookup succeeded"
+      ],
+      "attempts": 0
     },
     {
       "id": "m06",
@@ -187,8 +197,10 @@
       "reason": "Supplier payment request. Forward to accounts payable.",
       "draft": "",
       "related": [],
-      "approved": false,
-      "note": ""
+      "log": [
+        "No exact ticket match"
+      ],
+      "attempts": 0
     },
     {
       "id": "m07",
@@ -205,8 +217,10 @@
         "m01",
         "m15"
       ],
-      "approved": false,
-      "note": ""
+      "log": [
+        "Exact ticket lookup succeeded"
+      ],
+      "attempts": 0
     },
     {
       "id": "m08",
@@ -220,8 +234,10 @@
       "reason": "Sensitive identity document. Restrict access and verify the document collection process.",
       "draft": "",
       "related": [],
-      "approved": false,
-      "note": ""
+      "log": [
+        "Exact ticket lookup succeeded"
+      ],
+      "attempts": 0
     },
     {
       "id": "m09",
@@ -235,8 +251,10 @@
       "reason": "Exact ticket match with a future visit window in the export.",
       "draft": "Our records show your Dishwasher service (SR-40155) is scheduled for 15 Dec 2026, 10:00–13:00 IST.",
       "related": [],
-      "approved": false,
-      "note": ""
+      "log": [
+        "Exact ticket lookup succeeded"
+      ],
+      "attempts": 0
     },
     {
       "id": "m10",
@@ -250,8 +268,10 @@
       "reason": "Awaiting a part. No delivery estimate available.",
       "draft": "Our latest records show that SR-40102 is waiting for a spare part. We don’t have a confirmed visit date yet.",
       "related": [],
-      "approved": false,
-      "note": ""
+      "log": [
+        "Exact ticket lookup succeeded"
+      ],
+      "attempts": 0
     },
     {
       "id": "m11",
@@ -265,8 +285,10 @@
       "reason": "Possible appliance hazard. Alert the safety team immediately. Do not give troubleshooting advice.",
       "draft": "",
       "related": [],
-      "approved": false,
-      "note": ""
+      "log": [
+        "No exact ticket match"
+      ],
+      "attempts": 0
     },
     {
       "id": "m12",
@@ -275,15 +297,17 @@
       "body": "Can you tell me when SR-40099 is scheduled? I need to take leave from work.",
       "ref": "SR-40099",
       "matched": true,
-      "action": "Review",
+      "action": "Withheld",
       "category": "Service status",
-      "reason": "Related ticket activity. Review together to avoid duplicate replies.",
+      "reason": "Related ticket activity. Duplicate reply suppressed.",
       "draft": "",
       "related": [
         "m22"
       ],
-      "approved": false,
-      "note": ""
+      "log": [
+        "Exact ticket lookup succeeded"
+      ],
+      "attempts": 0
     },
     {
       "id": "m13",
@@ -292,13 +316,15 @@
       "body": "Please cancel SR-40126, I got it fixed locally.",
       "ref": "SR-40126",
       "matched": true,
-      "action": "Review",
+      "action": "Withheld",
       "category": "Booking change",
       "reason": "Verify ownership and update the booking system before confirming a change.",
       "draft": "",
       "related": [],
-      "approved": false,
-      "note": ""
+      "log": [
+        "Exact ticket lookup succeeded"
+      ],
+      "attempts": 0
     },
     {
       "id": "m14",
@@ -307,13 +333,15 @@
       "body": "SR-4011 status please, booked on Monday.",
       "ref": "SR-4011",
       "matched": false,
-      "action": "Review",
+      "action": "Withheld",
       "category": "Ticket lookup",
       "reason": "No exact match in this export. Verify the full reference.",
       "draft": "",
       "related": [],
-      "approved": false,
-      "note": ""
+      "log": [
+        "No exact ticket match"
+      ],
+      "attempts": 0
     },
     {
       "id": "m15",
@@ -330,8 +358,10 @@
         "m01",
         "m07"
       ],
-      "approved": false,
-      "note": ""
+      "log": [
+        "Exact ticket lookup succeeded"
+      ],
+      "attempts": 0
     },
     {
       "id": "m16",
@@ -345,8 +375,10 @@
       "reason": "Commercial outreach. Exclude from the customer queue.",
       "draft": "",
       "related": [],
-      "approved": false,
-      "note": ""
+      "log": [
+        "No exact ticket match"
+      ],
+      "attempts": 0
     },
     {
       "id": "m17",
@@ -360,8 +392,10 @@
       "reason": "Exact ticket match with a future visit window in the export.",
       "draft": "Our records show your Split AC service (SR-40144) is scheduled for 12 Dec 2026, 14:00–17:00 IST.",
       "related": [],
-      "approved": false,
-      "note": ""
+      "log": [
+        "Exact ticket lookup succeeded"
+      ],
+      "attempts": 0
     },
     {
       "id": "m18",
@@ -375,8 +409,10 @@
       "reason": "The service export has no refund ledger. Ask payments to verify the order.",
       "draft": "",
       "related": [],
-      "approved": false,
-      "note": ""
+      "log": [
+        "No exact ticket match"
+      ],
+      "attempts": 0
     },
     {
       "id": "m19",
@@ -390,8 +426,10 @@
       "reason": "Exact ticket match with a future visit window in the export.",
       "draft": "Our records show your Water purifier service (SR-40118) is scheduled for 13 Dec 2026, 10:00–13:00 IST.",
       "related": [],
-      "approved": false,
-      "note": ""
+      "log": [
+        "Exact ticket lookup succeeded"
+      ],
+      "attempts": 0
     },
     {
       "id": "m20",
@@ -405,8 +443,10 @@
       "reason": "Refer the technician complaint to a supervisor, even if the job is closed.",
       "draft": "",
       "related": [],
-      "approved": false,
-      "note": ""
+      "log": [
+        "Exact ticket lookup succeeded"
+      ],
+      "attempts": 0
     },
     {
       "id": "m21",
@@ -415,13 +455,15 @@
       "body": "Ticket SR-40160, when is the visit?",
       "ref": "SR-40160",
       "matched": false,
-      "action": "Review",
+      "action": "Withheld",
       "category": "Ticket lookup",
       "reason": "No exact match in this export. Verify the full reference.",
       "draft": "",
       "related": [],
-      "approved": false,
-      "note": ""
+      "log": [
+        "No exact ticket match"
+      ],
+      "attempts": 0
     },
     {
       "id": "m22",
@@ -437,8 +479,10 @@
       "related": [
         "m12"
       ],
-      "approved": false,
-      "note": ""
+      "log": [
+        "Exact ticket lookup succeeded"
+      ],
+      "attempts": 0
     },
     {
       "id": "m23",
@@ -447,13 +491,15 @@
       "body": "I want to book installation for a new geyser I bought from Amazon. How do I do that?",
       "ref": null,
       "matched": false,
-      "action": "Review",
+      "action": "Withheld",
       "category": "Installation",
       "reason": "Check installation eligibility and booking policy.",
       "draft": "",
       "related": [],
-      "approved": false,
-      "note": ""
+      "log": [
+        "No exact ticket match"
+      ],
+      "attempts": 0
     },
     {
       "id": "m24",
@@ -467,8 +513,10 @@
       "reason": "Exact ticket match with a future visit window in the export.",
       "draft": "SR-40133 ke liye hamare record ke mutabik visit 14 Dec 2026, 14:00–17:00 IST par scheduled hai.",
       "related": [],
-      "approved": false,
-      "note": ""
+      "log": [
+        "Exact ticket lookup succeeded"
+      ],
+      "attempts": 0
     }
   ]
 }
