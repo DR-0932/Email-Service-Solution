@@ -38,4 +38,19 @@ Only relevant context and rules go to the provider. Redaction is partial. Use fi
 
 Use the Next.js preset on Vercel. Keep a public demo keyless until usage controls are in place. Anyone who can reach a keyed endpoint can consume its quota. Set provider spending limits and add rate limiting before exposing it publicly.
 
-For 1,800 emails/week I would move processing into a durable queue with deduplication and live ticket lookup. Each eligible email uses up to six model calls plus separate test runs. Measure eligibility and token consumption on a representative week before budgeting.
+## Scale and cost at 1,800 emails per week
+
+The DeepSeek dashboard showed **2 requests, 663 tokens total and less than US$0.01** for one reported run. The estimate treats that run as one email with one draft and one policy check. The dashboard does not show the exact charge or the input/output split.
+
+Relay checks every email locally first. In the 24-message sample, 8 status requests and 2 clarification requests qualify for AI. If the same mix holds, 1,800 × 10/24 gives 750 AI replies per week.
+
+| Scenario | AI emails/week | Requests/week | Tokens/week | API cost/week | API cost/month |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Sample mix | 750 | 1,500 | 497,250 | $0.19 | $0.84 |
+| Every email uses AI | 1,800 | 3,600 | 1,193,400 | $0.47 | $2.02 |
+
+**Calculation.** Assume 90% input and 10% output, with no cache savings. [DeepSeek Flash peak rates](https://api-docs.deepseek.com/quick_start/pricing/) on 18 December 2026 were $0.30 per million uncached input tokens and $1.20 per million output tokens. That gives a blended $0.39 per million tokens. Multiply weekly tokens by $0.39 / 1,000,000 and then by 52/12 for an average month. Round only the final figures.
+
+These estimates cover model usage for one successful attempt per email. Longer conversations, retries and test cases add usage. Three full attempts at the same size would roughly triple the cost. Hosting, storage, mailbox integration and staff time are separate.
+
+For production, queue incoming messages, deduplicate by message ID and check the latest ticket before drafting. Limit retries to three total attempts and flag failures. During the first week, measure actual tokens, retries and the share of emails eligible for AI to revise the budget.

@@ -10,6 +10,8 @@ The burning microwave needs immediate attention from your safety team. The three
 
 I’d hold off on automatic sending. The export includes closed jobs, lacks payment history and cannot verify ticket ownership. One email even contains an Aadhaar number. We should keep sensitive cases out of model processing and share only the context needed for a reply.
 
+At 1,800 emails a week, I’d budget about $1 a month for DeepSeek if the sample mix holds, or about $2 if every email gets one draft and one check. This estimate uses one measured run and excludes retries, hosting and staff time. I’d check it against the first week’s usage.
+
 For the pilot, please add examples of unacceptable replies to the test cases. I’d measure factual errors, missed urgent messages and time saved, then connect live service records and sender verification before considering delivery of routine status replies.
 
 Dhruv
