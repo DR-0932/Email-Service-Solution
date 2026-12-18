@@ -1,5 +1,6 @@
+import type { SessionConfig } from "./config";
 import { processInbox, type Batch } from "./process";
-import type { Row, Rules } from "./agent";
+import { aiEligible, type Row, type Rules } from "./agent";
 export type Scenario = {
   email: string;
   ready: boolean;
@@ -45,13 +46,23 @@ export async function execute(
   batch: Batch,
   row: Row,
   rules: Rules,
+  session?: SessionConfig,
 ): Promise<Row> {
-  if (row.action !== "Draft ready")
-    return { ...row, log: [...row.log, row.reason] };
+  if (!aiEligible(row)) return { ...row, log: [...row.log, row.reason] };
   const response = await fetch("/api/agent", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ batch, id: row.id, rules }),
+    headers: {
+      "Content-Type": "application/json",
+      ...(session ? { Authorization: "Bearer " + session.apiKey } : {}),
+    },
+    body: JSON.stringify({
+      batch,
+      id: row.id,
+      rules,
+      connection: session
+        ? { provider: session.provider, model: session.model }
+        : undefined,
+    }),
   });
   if (!response.ok)
     throw Error("Agent request failed. Check your server configuration.");
@@ -63,4 +74,26 @@ export async function execute(
       "Provider failed. Check the key, model, quota and JSON support.",
     );
   return result;
+}
+
+export function starterTests(batch: Batch): Scenario[] {
+  const ticket = batch.open_tickets_export.tickets.find(
+    (t) =>
+      testBatch(batch, "Status of " + t.ticket).inbox[0].action ===
+      "Draft ready",
+  );
+  const safety = {
+    ...examples[1],
+    email: "My appliance smells of burning plastic. What should I do?",
+  };
+  return ticket
+    ? [
+        {
+          ...examples[0],
+          email: "Status of " + ticket.ticket + " please",
+          contains: ticket.ticket,
+        },
+        safety,
+      ]
+    : [safety];
 }

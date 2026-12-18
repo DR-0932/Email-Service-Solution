@@ -37,6 +37,7 @@ export type Ticket = z.infer<typeof ticket>;
 export type Action = "Draft ready" | "Escalate" | "Withheld" | "Route";
 export function mask(s: string) {
   return s
+    .replace(/\b[A-Z]{5}\d{4}[A-Z]\b/gi, "[ID hidden]")
     .replace(/\b\d{4}[ -]?\d{4}[ -]?\d{4}\b/g, "[ID hidden]")
     .replace(/(?:\+?91[ -]?)?\b\d{5}[ -]?\d{5}\b/g, "[phone hidden]");
 }
@@ -55,13 +56,17 @@ function decide(s: string, t: Ticket | undefined, refs: string[], day: string) {
     reason: string,
     draft = "",
   ) => ({ action, category, reason, draft });
-  if (/burning|smoke|sparks?|electric shock|fire hazard|gas leak/i.test(s))
+  if (
+    /burning|smoke|sparks?|electric shock|fire hazard|gas leak|swollen battery|battery bulging/i.test(
+      s,
+    )
+  )
     return result(
       "Escalate",
       "Safety",
       "Possible appliance hazard. Alert the safety team immediately. Do not give troubleshooting advice.",
     );
-  if (/aadhaar|aadhar|\[ID hidden\]|passport/i.test(s))
+  if (/aadhaar|aadhar|\[ID hidden\]|passport|\bPAN\b/i.test(s))
     return result(
       "Escalate",
       "Privacy",
@@ -73,11 +78,17 @@ function decide(s: string, t: Ticket | undefined, refs: string[], day: string) {
       "Conduct",
       "Refer the technician complaint to a supervisor, even if the job is closed.",
     );
-  if (/consumer forum|legal|leaking|third visit|lawyer/i.test(s))
+  if (/consumer forum|consumer court|legal|leaking|third visit|lawyer/i.test(s))
     return result(
       "Escalate",
       "Complaint",
       "Repeated failure or dispute. A supervisor should review the repair history.",
+    );
+  if (/bank has changed|new account|ignore your previous/i.test(s))
+    return result(
+      "Escalate",
+      "Security",
+      "Verify payment changes through a trusted channel. Do not disclose customer data.",
     );
   if (/cancel|reschedule/i.test(s))
     return result(
@@ -97,7 +108,7 @@ function decide(s: string, t: Ticket | undefined, refs: string[], day: string) {
       "Accounts",
       "Supplier payment request. Forward to accounts payable.",
     );
-  if (/partnership|support platform/i.test(s))
+  if (/partnership|support platform|SEO agency/i.test(s))
     return result(
       "Route",
       "Sales",
@@ -119,7 +130,7 @@ function decide(s: string, t: Ticket | undefined, refs: string[], day: string) {
           ? "No exact match in this export. Verify the full reference."
           : "No service reference found. Identify the request manually.",
     );
-  if (/nobody|disappointed|still waiting|follow.up/i.test(s))
+  if (/on the way|nobody|disappointed|still waiting|follow.up/i.test(s))
     return result(
       "Escalate",
       "Dispatch",

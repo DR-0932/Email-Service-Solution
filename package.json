@@ -11,7 +11,8 @@
     "dev": "next dev",
     "build": "next build --webpack",
     "start": "next start",
-    "process": "node --import tsx process.ts"
+    "process": "node --import tsx process.ts",
+    "predev": "node scripts/ensure-dependencies.mjs"
   },
   "keywords": [],
   "type": "module",

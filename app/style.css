@@ -571,3 +571,255 @@ select {
     padding: 6px;
   }
 }
+.config {
+  max-width: 680px;
+  margin: 0;
+}
+.config label {
+  background: #f8f9fc;
+  margin: 14px 0;
+  font-weight: 600;
+}
+.config input,
+.config select {
+  width: 70%;
+  margin-left: auto;
+  padding: 10px;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  color: #222;
+  font-weight: 400;
+}
+.config .tools {
+  flex-wrap: wrap;
+}
+@media (max-width: 1250px) {
+  header {
+    gap: 10px;
+    flex-wrap: wrap;
+    height: auto;
+    padding-block: 10px;
+  }
+  nav {
+    height: 44px;
+    overflow: auto;
+  }
+}
+.empty {
+  text-align: center;
+  padding: clamp(45px, 12vh, 130px) 20px;
+  max-width: none;
+}
+.emptyIcon {
+  background: #eeeaff;
+  color: var(--purple);
+  margin: 0 auto 20px;
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  border-radius: 19px;
+}
+.emptyIcon svg {
+  width: 31px;
+  height: 31px;
+}
+.empty .tools {
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+.guide {
+  margin-left: 0;
+  max-width: 860px;
+  padding: 30px;
+}
+.guide ol {
+  padding-left: 22px;
+}
+.guide li {
+  margin-top: 24px;
+  padding-left: 8px;
+}
+.guide li::marker {
+  font-weight: bold;
+  color: var(--purple);
+}
+.guide summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--purple);
+  cursor: pointer;
+  margin-top: 16px;
+}
+.guide pre {
+  background: #f6f7fb;
+  overflow: auto;
+  padding: 16px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+@media (max-width: 1450px) {
+  header {
+    gap: 12px;
+    height: auto;
+    flex-wrap: wrap;
+    padding-block: 10px;
+  }
+  nav {
+    height: 42px;
+    overflow: auto;
+  }
+  nav button {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 1150px) {
+  nav {
+    order: 3;
+    width: 100%;
+  }
+}
+.guide h2[id] {
+  margin: 34px 0 12px;
+  scroll-margin-top: 20px;
+}
+.guide a {
+  color: var(--purple);
+  text-underline-offset: 3px;
+}
+.guideLinks {
+  display: flex;
+  gap: 10px 18px;
+  flex-wrap: wrap;
+  margin: 22px 0;
+}
+.guideExample {
+  background: #f5f3ff;
+  padding: 18px;
+  border-radius: 10px;
+  border-left: 3px solid var(--purple);
+}
+.guideExample p:last-child,
+.outcomeGuide p {
+  margin-bottom: 0;
+}
+.symbolGuide > div,
+.outcomeGuide > div {
+  display: grid;
+  grid-template-columns: 190px 1fr;
+  gap: 16px;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--edge);
+  line-height: 1.55;
+}
+.symbolGuide dt,
+.outcomeGuide strong {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-weight: 600;
+}
+.symbolGuide svg,
+.outcomeGuide svg {
+  margin-top: 2px;
+  color: var(--ink, var(--purple));
+}
+.outcomeGuide strong {
+  color: var(--ink);
+}
+.symbolGuide dd {
+  margin: 0;
+  color: #545e74;
+}
+.outcomeGuide p {
+  margin-top: 6px;
+}
+@media (max-width: 650px) {
+  .symbolGuide > div,
+  .outcomeGuide > div {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .guide {
+    padding: 18px;
+  }
+}
+.generator,
+.comparison,
+.replyList > .line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.generator {
+  background: #efedff;
+  border: 1px solid #ded8fa;
+  border-radius: 12px;
+  padding: 14px 20px;
+}
+.generator p {
+  margin: 5px 0 0;
+  color: #535974;
+  font-size: 13px;
+}
+.comparison {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: white;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  overflow: hidden;
+  align-items: stretch;
+  gap: 0;
+}
+.comparison > div {
+  padding: 25px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.comparison > div + div {
+  border-left: 1px solid var(--edge);
+  background: #fcfbff;
+}
+.comparison > div + div small {
+  color: var(--purple);
+}
+.comparison p {
+  white-space: pre-wrap;
+  line-height: 1.65;
+}
+.comparison h3 {
+  margin-top: 14px;
+}
+.comparison details {
+  margin-top: 16px;
+  color: #606980;
+  font-size: 13px;
+}
+.comparison summary {
+  cursor: pointer;
+}
+@media (max-width: 1350px) {
+  nav {
+    order: 3;
+    width: 100%;
+  }
+}
+@media (max-width: 760px) {
+  .comparison {
+    grid-template-columns: 1fr;
+  }
+  .comparison > div + div {
+    border-left: none;
+    border-top: 1px solid var(--edge);
+  }
+  .generator .tools {
+    margin: 0;
+    flex-wrap: wrap;
+  }
+}

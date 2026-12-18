@@ -15,18 +15,18 @@ Without a key, you can import files, inspect template drafts, run literal templa
 
 Copy [.env.example](.env.example) to .env.local, choose AI_PROVIDER=openai or AI_PROVIDER=deepseek, set only the corresponding key, and restart. Both providers use the official OpenAI JavaScript SDK. Choose a model supporting Chat Completions JSON output. Never prefix a key with NEXT_PUBLIC_.
 
-1. Open **Agent rules**. Set the do’s and don’ts. Add representative messages, expected reply or no reply, and optional required or forbidden phrases. The starter tests use the sample tickets. Adjust them for your data.
+1. Open **Agent rules**. Set the do’s and don’ts. Add representative messages, expected reply or no reply, and optional required or forbidden phrases. The starter tests use your imported tickets.
 2. **Run tests** uses the same agent on isolated cases using the first message’s timestamp. Editing rules or cases invalidates the pass. A provider error stops the run. Offline checks cannot activate AI.
-3. **Run agent** processes the whole inbox after tests pass. The dashboard replaces the previous batch only after completion. Individual messages have execution logs. No per-email approval is needed.
+3. **Input Emails → Run agent** checks the tests and processes the inbox. **AI Replies** opens automatically with side-by-side messages, replies and logs. **Export replies** saves only generated drafts. The dashboard replaces the previous batch only after completion. Individual messages have execution logs. No per-email approval is needed.
 4. **Export results** saves the last completed batch, including all outcomes, logs and the applied policy and cases for AI runs. **Service tickets → Export tickets** saves just the ticket export. Rules and results live in tab memory. Reload resets them. Importing a file starts a fresh session.
 
 ## Data and safeguards
 
 Use one JSON object containing inbox and open_tickets_export.tickets or top-level tickets. Messages require unique id, ISO received timestamp with offset, subject and body. Each ticket needs a unique SR-##### reference, product and status. Use YYYY-MM-DD and HH:mm-HH:mm for visit_date and slot, or null. Browser import limit is 5 MB. Keep AI batches small because requests include the processed batch.
 
-[Fixed rules](lib/process.ts) take priority over editable instructions. They mask common phone and Aadhaar formats, link identical references and suppress duplicate drafts. Only exact status matches qualify. Visit dates use receipt day in IST for historical replay. Matching a ticket does not verify identity.
+[Fixed rules](lib/process.ts) take priority over editable instructions. They mask common phone and Aadhaar formats, link identical references and suppress duplicate drafts. Only exact matches qualify for service details. Visit dates use receipt day in IST for historical replay. Matching a ticket does not verify identity.
 
-[The server](app/api/agent/route.ts) recomputes eligibility and selects the ticket and related emails in code. The [agent](lib/agent.ts) writes around a fixed factual sentence. Code rejects changes to that sentence and selected unsupported claims. A second call to the same model checks policy compliance. Violations feed back for up to three attempts. Exhaustion withholds the reply. This is a bounded generation and evaluation loop with deterministic retrieval. The model cannot invoke external actions.
+[The server](app/api/agent/route.ts) recomputes eligibility and selects the ticket and related emails in code. The [agent](lib/agent.ts) writes original replies from ticket fields or requests clarification for an unmatched status reference. Code checks ticket numbers, dates and visit slots and rejects selected unsupported claims. A second call to the same model checks policy compliance. Violations feed back for up to three attempts. Exhaustion withholds the reply. This is a bounded generation and evaluation loop with deterministic retrieval. The model cannot invoke external actions.
 
 Only relevant context and rules go to the provider. Redaction is partial. Use fictional data including in tests. Keyword detection can miss risk and the evaluator can make mistakes.
 

@@ -30,23 +30,44 @@ export function GET() {
   });
 }
 const requestSchema = z.object({
+  connection: z
+    .object({
+      provider: z.enum(["deepseek", "openai"]),
+      model: z.string().regex(/^[a-zA-Z0-9._:-]{1,100}$/),
+    })
+    .optional(),
   batch: z.unknown(),
   id: z.string(),
   rules: rulesSchema,
 });
 export async function POST(req: Request) {
-  const c = config();
-  if (!c?.apiKey)
-    return Response.json(
-      { error: "Configure AI_PROVIDER and its server key." },
-      { status: 503 },
-    );
   if (!req.headers.get("content-type")?.startsWith("application/json"))
     return new Response(null, { status: 415 });
   try {
     const body = await req.text();
     if (body.length > 5000000) return new Response(null, { status: 413 });
-    const { batch: raw, id, rules } = requestSchema.parse(JSON.parse(body));
+    const {
+      batch: raw,
+      id,
+      rules,
+      connection,
+    } = requestSchema.parse(JSON.parse(body));
+    const authorization = req.headers.get("authorization");
+    const apiKey = authorization?.match(/^Bearer ([!-~]{1,512})$/)?.[1];
+    if ((authorization || connection) && (!connection || !apiKey))
+      return new Response(null, { status: 400 });
+    const c = connection
+      ? {
+          ...connection,
+          apiKey,
+          baseURL:
+            connection.provider === "deepseek"
+              ? "https://api.deepseek.com"
+              : "https://api.openai.com/v1",
+        }
+      : config();
+    if (!c?.apiKey)
+      return Response.json({ error: "Configure an API key." }, { status: 503 });
     const batch = processInbox(raw);
     const row = batch.inbox.find((r) => r.id === id);
     if (!row || row.body.length > 8000 || row.subject.length > 500)
@@ -57,6 +78,7 @@ export async function POST(req: Request) {
       maxRetries: 0,
       timeout: 8500,
     });
+    const receipts: string[] = [];
     const complete: Complete = async (instruction, context) => {
       const data = JSON.stringify(context);
       if (data.length > 16000) throw Error("Context too large");
@@ -72,9 +94,24 @@ export async function POST(req: Request) {
           { role: "user", content: data },
         ],
       });
+      if (result.usage) {
+        const usage = result.usage;
+        receipts.push(
+          [
+            c.provider,
+            result.model,
+            result.id,
+            new Date(result.created * 1000).toISOString(),
+            usage.prompt_tokens + " input",
+            usage.completion_tokens + " output",
+            usage.total_tokens + " total tokens",
+          ].join(" · "),
+        );
+      }
       return JSON.parse(result.choices[0].message.content ?? "");
     };
-    return Response.json(await runAgent(batch, row, rules, complete));
+    const outcome = await runAgent(batch, row, rules, complete);
+    return Response.json({ ...outcome, log: [...outcome.log, ...receipts] });
   } catch {
     return Response.json({ error: "Invalid agent request." }, { status: 400 });
   }

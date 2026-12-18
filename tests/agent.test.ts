@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import sample from "../client-inbox.json";
+import sample from "../output/results.json";
 import { runAgent, defaults } from "../lib/agent";
 import { processInbox } from "../lib/process";
 import { passes, examples, testBatch } from "../lib/playground";
@@ -83,4 +83,63 @@ test("SDK targets selected provider and sends only relevant context", async () =
     globalThis.fetch = original;
     process.env = previous;
   }
+});
+test("session key overrides server configuration and never enters prompts or outputs", async () => {
+  const original = globalThis.fetch;
+  const secret = "fake-session-credential";
+  const connection = { provider: "deepseek", model: "deepseek-flash" };
+  const request = (auth: boolean) =>
+    new Request("http://localhost/api/agent", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(auth ? { Authorization: "Bearer " + secret } : {}),
+      },
+      body: JSON.stringify({ batch, id: row.id, rules: defaults, connection }),
+    });
+  let count = 0;
+  try {
+    globalThis.fetch = async (url, init) => {
+      assert.match(String(url), /^https:\/\/api\.deepseek\.com\//);
+      assert.equal(
+        new Headers(init?.headers).get("authorization"),
+        "Bearer " + secret,
+      );
+      assert.ok(!String(init?.body).includes(secret));
+      const content = JSON.stringify(
+        ++count === 1 ? { reply: row.draft } : { violations: [] },
+      );
+      return Response.json({ choices: [{ message: { content } }] });
+    };
+    assert.equal((await POST(request(false))).status, 400);
+    const result = await (await POST(request(true))).json();
+    assert.equal(result.draft, row.draft);
+    assert.ok(!JSON.stringify(result).includes(secret));
+    assert.equal(count, 2);
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test("AI writes from ticket data without receiving the template", async () => {
+  const { generated } = await import("../lib/agent");
+  assert.equal(generated(row), false);
+  const reply =
+    "Hello! Your visit for SR-40087 is booked for 12 Dec 2026, 14:00–17:00 IST.";
+  const result = await runAgent(batch, row, defaults, async (_, context) => {
+    assert.ok(!JSON.stringify(context).includes(row.draft));
+    return "reply" in (context as object) ? { violations: [] } : { reply };
+  });
+  assert.equal(result.draft, reply);
+  assert.ok(generated(result));
+});
+test("unknown ticket allows clarification but no invented reference", async () => {
+  const unknown = batch.inbox[20];
+  const result = await runAgent(batch, unknown, defaults, async (_, context) =>
+    "reply" in (context as object)
+      ? { violations: [] }
+      : { reply: "Could you please verify your full ticket number?" },
+  );
+  assert.equal(result.action, "Draft ready");
+  assert.equal(result.matched, false);
 });

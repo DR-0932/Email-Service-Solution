@@ -1,7 +1,8 @@
+import type { SessionConfig } from "../lib/config";
 import { useEffect, useState } from "react";
 import { defaults, rulesSchema, type Row } from "../lib/agent";
 import {
-  examples,
+  starterTests,
   execute,
   passes,
   testBatch,
@@ -10,16 +11,29 @@ import {
 import { processInbox, type Batch } from "../lib/process";
 
 type Props = {
+  tab: string;
+  navigate: (tab: string) => void;
+  session?: SessionConfig;
   batch: Batch;
   onRun: (result: Batch, policy: string) => void;
   busy: boolean;
   setBusy: (busy: boolean) => void;
 };
-export default function AgentPanel({ batch, onRun, busy, setBusy }: Props) {
+export default function AgentPanel({
+  tab,
+  navigate,
+  session,
+  batch,
+  onRun,
+  busy,
+  setBusy,
+}: Props) {
   const [rules, setRules] = useState(defaults);
-  const [tests, setTests] = useState(examples);
+  const [tests, setTests] = useState(() => starterTests(batch));
   const [results, setResults] = useState<string[]>([]);
-  const [provider, setProvider] = useState("");
+  const [server, setProvider] = useState("");
+  const provider = session ? session.provider + " · " + session.model : server;
+  useEffect(() => reset(), [session, provider]);
   const [message, setMessage] = useState("");
   const [passed, setPassed] = useState(false);
   useEffect(() => {
@@ -42,14 +56,14 @@ export default function AgentPanel({ batch, onRun, busy, setBusy }: Props) {
   async function run(testOnly: boolean) {
     setBusy(true);
     try {
-      if (testOnly) {
+      if (testOnly || !passed) {
         reset();
         let ok = true;
         for (const [index, test] of tests.entries()) {
           setMessage("Testing case " + (index + 1) + " of " + tests.length);
           const fixture = testBatch(batch, test.email);
           const row = provider
-            ? await execute(fixture, fixture.inbox[0], rules)
+            ? await execute(fixture, fixture.inbox[0], rules, session)
             : fixture.inbox[0];
           const pass = passes(row, test);
           ok = ok && pass;
@@ -66,14 +80,16 @@ export default function AgentPanel({ batch, onRun, busy, setBusy }: Props) {
               ? "All tests passed. Ready to run."
               : "Template checks passed. Natural-language policies require a provider.",
         );
-      } else {
+        if (!ok || !provider || testOnly) return;
+      }
+      {
         const source = processInbox(batch);
         const inbox: Row[] = [];
         for (const row of source.inbox) {
           setMessage(
             "Processing " + (inbox.length + 1) + " of " + source.inbox.length,
           );
-          inbox.push(await execute(source, row, rules));
+          inbox.push(await execute(source, row, rules, session));
         }
         setMessage("Run complete");
         onRun({ ...source, inbox }, JSON.stringify({ provider, rules, tests }));
@@ -85,11 +101,43 @@ export default function AgentPanel({ batch, onRun, busy, setBusy }: Props) {
       setBusy(false);
     }
   }
+  const invalid =
+    !rulesSchema.safeParse(rules).success || tests.some((t) => !t.email.trim());
+  if (tab !== "rules")
+    return tab === "inbox" || tab === "replies" ? (
+      <section className="generator">
+        <div>
+          <strong>{provider || "Offline templates"}</strong>
+          <p role="status">
+            {message ||
+              (provider
+                ? "Run the agent to check your rules and write replies. Nothing is sent."
+                : "Connect DeepSeek or OpenAI to write original replies.")}
+          </p>
+        </div>
+        <div className="tools">
+          <button onClick={() => navigate("rules")}>Agent rules</button>
+          {provider ? (
+            <button
+              className="primary"
+              disabled={busy || invalid}
+              onClick={() => run(false)}
+            >
+              {busy ? "Running…" : "Run agent"}
+            </button>
+          ) : (
+            <button className="primary" onClick={() => navigate("config")}>
+              Connect AI
+            </button>
+          )}
+        </div>
+      </section>
+    ) : null;
   return (
     <section className="settings">
       <p>
         {provider ||
-          "Offline preview · Set a provider key in .env.local and restart to enable AI."}
+          "Offline preview · Enter a key in Agent config to enable AI."}
       </p>
       <fieldset disabled={busy}>
         <div className="pair">

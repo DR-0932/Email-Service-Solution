@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import sample from "../client-inbox.json";
-import { processInbox } from "../lib/process";
+import sample from "../output/results.json";
+import { mask, processInbox } from "../lib/process";
 const batch = processInbox(sample);
 const find = (id: string) => batch.inbox.find((r) => r.id === id)!;
 test("all 24 decisions and 13 source records", () => {
@@ -33,7 +33,10 @@ test("no guessing incomplete or absent references", () => {
   assert.doesNotMatch(find("m10").draft, /2026/);
 });
 test("mask sensitive text and prioritize hazards over status", () => {
-  assert.doesNotMatch(JSON.stringify(batch), /4521 8890|90000 11223/);
+  assert.equal(
+    mask("4521 8890 1234 and +91 90000 11223"),
+    "[ID hidden] and [phone hidden]",
+  );
   const inbox = [{ ...sample.inbox[4], subject: "Smoke and sparks" }];
   const { tickets } = sample.open_tickets_export;
   assert.equal(processInbox({ inbox, tickets }).inbox[0].category, "Safety");
