@@ -1,6 +1,6 @@
 # Relay · Support inbox
 
-**[Open the live Relay demo](https://email-service-solution-app.vercel.app/)**
+**Open the live Relay demo : https://email-service-solution-app.vercel.app/**
 
 Customer Support Email service integrated with AI. It includes easy to edit 'do nots' which the AI checks on every run along with deterministic checks. The AI is limited at max 3 retries so it the cost of running the service stays reasonable. 
  
