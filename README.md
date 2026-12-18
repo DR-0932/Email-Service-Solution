@@ -1,11 +1,13 @@
 # Relay · Support inbox
-
-
-Generate exportable replies against a service ticket snapshot. [Client note](CLIENT_NOTE.md) · [24 offline results](output/results.json) · [Fictional input](client-inbox.json)
+Customer Support Email service integrated with AI. It includes easy to edit 'do nots' which the AI checks on every run along with deterministic checks. The AI is limited at max 3 retries so it the cost of running the service stays reasonable. 
+ 
+Generate exportable replies against a service ticket snapshot. [Client note](CLIENT_NOTE.md) · [24 offline results](output/results.json)
 
 ## Start
 
-From this directory with Node 22.14+ and npm, run `npm ci && npm run dev`. Open http://localhost:3000. No account or mail provider is needed. Nothing is sent to customers.
+From this directory with Node 22.14+ and npm, run `npm run dev`. The first run installs missing dependencies automatically and requires internet access. Open http://localhost:3000. No account or mail provider is needed. Nothing is sent to customers.
+
+Relay starts empty. Use **Import JSON** to choose any JSON file matching the schema. The **How to use** tab includes a JSON example and the full workflow.
 
 Without a key, you can import files, inspect template drafts, run literal template checks and export results. The historical sample produces 8 template drafts, 7 escalations, 5 withheld messages and 4 routes. These results have not undergone AI evaluation.
 
@@ -31,7 +33,7 @@ Only relevant context and rules go to the provider. Redaction is partial. Use fi
 ## Verification and deployment
 
 - `npm test` runs nine checks including mocked SDK requests to both providers.
-- `npm run --silent process -- client-inbox.json > output/results.json` reproduces the offline baseline.
+- `npm run --silent process -- path/to/input.json > results.json` processes your selected file.
 - `npm run build` checks the production Next.js build.
 
 Use the Next.js preset on Vercel. Keep a public demo keyless until usage controls are in place. Anyone who can reach a keyed endpoint can consume its quota. Set provider spending limits and add rate limiting before exposing it publicly.
